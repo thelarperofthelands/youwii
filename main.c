@@ -2,6 +2,7 @@
 #include <wiiuse/wpad.h>
 #include <malloc.h>
 #include <string.h>
+#include <stdio.h>
 #include "assets.h"
 
 static GXTexObj tl,tm,tr,th,tf,tt;
@@ -70,8 +71,8 @@ int main(void){
   LOAD(tl,left);LOAD(tm,mid);LOAD(tr,right);LOAD(th,hand);LOAD(tf,frame);LOAD(tt,font);
 
   const char *side[]={"Home","Shorts","Subs","You"};
-  const char *chips[]={"All","Gaming","Music","Parodies","Game engines","ULTRAKILL"};
-  int sel=0,first=0,page=0,like=0,sub=0;
+  const char *chips[]={"All","Gaming","Music","Live","News","Sports","Podcasts","Recently uploaded"};
+  int sel=0,first=0,page=0,like=0,sub=0,watch=-1,row=0;
   const u32 W=0xFFFFFFFF,DARK=0x404040FF,BLK=0x0F0F0FFF,BLUE=0x80C8FFFF,RED=0xFF5050FF;
   while(1){
     WPAD_ScanPads();
@@ -83,23 +84,48 @@ int main(void){
     GX_InvVtxCache();GX_InvalidateTexAll();
 
     for(int i=0;i<4;i++)
-      if(button(20,84+i*48,116,side[i],page==i?DARK:W,page==i?W:BLK,px,py)&&a)page=i;
+      if(button(20,84+i*48,116,side[i],page==i?DARK:W,page==i?W:BLK,px,py)&&a){page=i;watch=-1;}
     text(44,30,"YouWii",BLK);
+    if(watch<0){
+      if(down&WPAD_BUTTON_B)page=0;
     float x=156;
-    for(int i=first;i<6;i++){
+    for(int i=first;i<8;i++){
       float w=textw(chips[i])+32;
       if(x+w>568)break;
       if(button(x,24,w,chips[i],sel==i?DARK:W,sel==i?W:BLK,px,py)&&a)sel=i;
       x+=w+8;
     }
-    if(button(576,24,44,">",W,BLK,px,py)&&a)first=(first+1)%6;
+    if(button(576,24,44,">",W,BLK,px,py)&&a)first=(first+1)%8;
 
+      if(page==0){
+        if((down&WPAD_BUTTON_DOWN)&&row<4)row++;
+        if((down&WPAD_BUTTON_UP)&&row>0)row--;
+        for(int k=0;k<4;k++){
+          int v=row*2+k;
+          float cx=156+(k%2)*236,cy=72+(k/2)*180;
+          int over=px>=cx&&px<cx+228&&py>=cy&&py<cy+165;
+          float g=over?3:0;
+          quad(&tm,cx+3,cy+3,222,123,.5f,.5f,.5f,.5f,0x000000FF);
+          quad(&tf,cx-g,cy-g,228+2*g,129+2*g,0,0,1,1,0xF5F5F5FF);
+          char t[24];snprintf(t,sizeof t,"Sample video %d",v+1);
+          text(cx+4,cy+132,t,BLK);
+          text(cx+4,cy+150,"Channel name",0x606060FF);
+          if(over&&a){watch=v;like=0;sub=0;}
+        }
+        text(156,440,"Up/Down to scroll",0x606060FF);
+      } else text(156,100,"Coming soon",0x606060FF);
+    } else {
+      if(down&WPAD_BUTTON_B)watch=-1;
+      char title[24];snprintf(title,sizeof title,"Sample video %d",watch<0?1:watch+1);
+    quad(&tm,162,78,452,249,.5f,.5f,.5f,.5f,0x000000FF); /* video area */
     quad(&tf,156,72,464,261,0,0,1,1,0xF5F5F5FF); /* border matches background */
-    text(156,340,"Video title goes here",BLK);      /* plain text, no button */
+    text(156,340,title,BLK);      /* plain text, no button */
     text(156,364,"Channel name",0x606060FF);
     if(button(156,396,100,"Like",like==1?BLUE:W,BLK,px,py)&&a)like=like==1?0:1;
     if(button(264,396,110,"Dislike",like==-1?BLUE:W,BLK,px,py)&&a)like=like==-1?0:-1;
     if(button(382,396,150,sub?"Subscribed":"Subscribe",sub?W:RED,BLK,px,py)&&a)sub=!sub;
+
+    }
 
     if(ir.valid)quad(&th,px-26,py-2,64,64,0,0,1,1,W); /* fingertip at pointer */
 
