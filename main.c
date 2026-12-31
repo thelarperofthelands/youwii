@@ -48,7 +48,7 @@ int main(void){
 
   void *fifo=memalign(32,256*1024);memset(fifo,0,256*1024);
   GX_Init(fifo,256*1024);
-  GX_SetCopyClear((GXColor){15,15,15,255},GX_MAX_Z24);
+  GX_SetCopyClear((GXColor){245,245,245,255},GX_MAX_Z24);
   GX_SetViewport(0,0,m->fbWidth,m->efbHeight,0,1);
   GX_SetScissor(0,0,m->fbWidth,m->efbHeight);
   GX_SetDispCopyYScale(GX_GetYScaleFactor(m->efbHeight,m->xfbHeight));
@@ -83,20 +83,20 @@ int main(void){
     GX_InvVtxCache();GX_InvalidateTexAll();
 
     for(int i=0;i<4;i++)
-      if(button(20,84+i*48,116,side[i],page==i?W:DARK,page==i?BLK:W,px,py)&&a)page=i;
-    text(44,30,"YouWii",W);
+      if(button(20,84+i*48,116,side[i],page==i?DARK:W,page==i?W:BLK,px,py)&&a)page=i;
+    text(44,30,"YouWii",BLK);
     float x=156;
     for(int i=first;i<6;i++){
       float w=textw(chips[i])+32;
       if(x+w>568)break;
-      if(button(x,24,w,chips[i],sel==i?W:DARK,sel==i?BLK:W,px,py)&&a)sel=i;
+      if(button(x,24,w,chips[i],sel==i?DARK:W,sel==i?W:BLK,px,py)&&a)sel=i;
       x+=w+8;
     }
-    if(button(576,24,44,">",DARK,W,px,py)&&a)first=(first+1)%6;
+    if(button(576,24,44,">",W,BLK,px,py)&&a)first=(first+1)%6;
 
-    quad(&tf,156,72,464,261,0,0,1,1,W);          /* your frame, inverted */
-    text(156,340,"Video title goes here",W);      /* plain text, no button */
-    text(156,364,"Channel name",0xAAAAAAFF);
+    quad(&tf,156,72,464,261,0,0,1,1,0xF5F5F5FF); /* border matches background */
+    text(156,340,"Video title goes here",BLK);      /* plain text, no button */
+    text(156,364,"Channel name",0x606060FF);
     if(button(156,396,100,"Like",like==1?BLUE:W,BLK,px,py)&&a)like=like==1?0:1;
     if(button(264,396,110,"Dislike",like==-1?BLUE:W,BLK,px,py)&&a)like=like==-1?0:-1;
     if(button(382,396,150,sub?"Subscribed":"Subscribe",sub?W:RED,BLK,px,py)&&a)sub=!sub;
